@@ -48,6 +48,12 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "pacman",
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "category": "Network;WebBrowser",
@@ -66,7 +72,9 @@
           "Keywords": "browser;web;internet;"
         }
       },
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "maintainer": "Webber <webber@users.noreply.github.com>",
+      "synopsis": "A clean browser that uses your Omarchy theme"
     },
     "win": {
       "target": [
@@ -114,7 +122,19 @@
           "https"
         ]
       }
-    ]
+    ],
+    "pacman": {
+      "artifactName": "webber-${version}-x86_64.pkg.tar.zst",
+      "depends": [
+        "gtk3",
+        "nss",
+        "alsa-lib",
+        "libxss",
+        "libxtst",
+        "xdg-utils"
+      ],
+      "packageName": "webber"
+    }
   },
   "devDependencies": {
     "electron": "^45.4.1",

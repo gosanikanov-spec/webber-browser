@@ -1,6 +1,22 @@
 A clean Chromium-based browser that uses your Omarchy theme and can be used by Claude.
 
-## Linux / Omarchy
+## Arch / Omarchy (recommended)
+
+Download **webber-0.1.0-x86_64.pkg.tar.zst** and install it with pacman:
+
+```bash
+sudo pacman -U ~/Downloads/webber-0.1.0-x86_64.pkg.tar.zst
+```
+
+Webber then shows up in your app launcher (`Super+Space`), and `webber` works in a terminal. To make it your default browser:
+
+```bash
+xdg-settings set default-web-browser webber.desktop
+```
+
+Uninstall any time with `sudo pacman -R webber`.
+
+## Other Linux (AppImage)
 
 Download **Webber-0.1.0-x86_64.AppImage** and **install-linux.sh**, then run:
 

@@ -1,6 +1,6 @@
 name: Release
 
-# Builds Webber for Linux (AppImage), Windows (installer + portable .exe) and macOS
+# Builds Webber for Linux (AppImage + Arch package), Windows (installer + portable .exe) and macOS
 # (.dmg + .zip for Apple Silicon and Intel) and publishes them as a GitHub release. Runs when a version tag (v0.1.0, …) is pushed,
 # or by hand from the Actions tab.
 on:
@@ -12,6 +12,10 @@ on:
         description: 'Version tag to publish (e.g. v0.1.0)'
         required: true
         default: 'v0.1.0'
+      platforms:
+        description: 'Which builds to run: all, or any of linux, windows, mac (comma-separated)'
+        required: false
+        default: 'all'
 
 permissions:
   contents: write
@@ -41,27 +45,40 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            args: --linux AppImage --x64
-            files: dist/*.AppImage scripts/install-linux.sh
-          - os: windows-latest
+          - platform: linux
+            os: ubuntu-latest
+            args: --linux AppImage pacman --x64
+            files: dist/*.AppImage dist/*.pkg.tar.zst scripts/install-linux.sh
+          - platform: windows
+            os: windows-latest
             args: --win --x64
             files: dist/*.exe
-          - os: macos-latest
+          - platform: mac
+            os: macos-latest
             args: --mac
             files: dist/*.dmg dist/*-mac-*.zip
     runs-on: ${{ matrix.os }}
+    env:
+      ENABLED: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || contains(github.event.inputs.platforms, matrix.platform) }}
     steps:
       - uses: actions/checkout@v4
+        if: env.ENABLED == 'true'
       - uses: actions/setup-node@v4
+        if: env.ENABLED == 'true'
         with:
           node-version: 22
           cache: npm
+      - name: Tools for the Arch package
+        if: env.ENABLED == 'true' && matrix.platform == 'linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y libarchive-tools zstd
       - run: npm ci
+        if: env.ENABLED == 'true'
       - run: npx electron-builder ${{ matrix.args }} --publish never
+        if: env.ENABLED == 'true'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Upload to the release
+        if: env.ENABLED == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

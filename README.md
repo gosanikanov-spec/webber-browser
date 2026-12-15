@@ -54,7 +54,15 @@ Clicking and typing bring that tab to the front, so you can watch. One tool runs
 
 The connectors you add at claude.ai run in Anthropic's cloud and can't reach a browser on your computer. Use Claude Code or Claude Desktop for this.
 
-## Install (Linux / Omarchy)
+## Install (Arch / Omarchy)
+
+Download `webber-<version>-x86_64.pkg.tar.zst` from the [Releases page](https://github.com/gosanikanov-spec/webber-browser/releases) and install it:
+
+```bash
+sudo pacman -U ~/Downloads/webber-0.1.0-x86_64.pkg.tar.zst
+```
+
+## Install (other Linux)
 
 1. Download `Webber-<version>-x86_64.AppImage` and `install-linux.sh` from the [Releases page](https://github.com/gosanikanov-spec/webber-browser/releases).
 2. Run the installer:
