@@ -1,7 +1,7 @@
 name: Release
 
-# Builds Webber for Linux (AppImage) and Windows (installer + portable .exe) and
-# publishes them as a GitHub release. Runs when a version tag (v0.1.0, …) is pushed,
+# Builds Webber for Linux (AppImage), Windows (installer + portable .exe) and macOS
+# (.dmg + .zip for Apple Silicon and Intel) and publishes them as a GitHub release. Runs when a version tag (v0.1.0, …) is pushed,
 # or by hand from the Actions tab.
 on:
   push:
@@ -24,13 +24,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create the release if it doesn't exist
+      - name: Create the release, or refresh its notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || \
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file .github/release-notes.md
+          else
             gh release create "$TAG" --target "$GITHUB_SHA" --title "Webber ${TAG#v}" --prerelease \
               --notes-file .github/release-notes.md
+          fi
 
   build:
     needs: release
@@ -44,6 +47,9 @@ jobs:
           - os: windows-latest
             args: --win --x64
             files: dist/*.exe
+          - os: macos-latest
+            args: --mac
+            files: dist/*.dmg dist/*-mac-*.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

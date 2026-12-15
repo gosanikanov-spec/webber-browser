@@ -909,6 +909,17 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 
+  // macOS hands links to the default browser as 'open-url' events, not arguments.
+  // They can arrive before the app is ready, so hold them until the window exists.
+  const launchUrls = [];
+  app.on('open-url', (e, url) => {
+    e.preventDefault();
+    const w = windows[0];
+    if (!w) { launchUrls.push(url); return; }
+    w.newTab(url);
+    w.win.focus();
+  });
+
   app.whenReady().then(async () => {
     activeTheme = theme.current();
     nativeTheme.themeSource = activeTheme.source === 'omarchy' ? activeTheme.mode : 'system';
@@ -937,18 +948,21 @@ if (!app.requestSingleInstanceLock()) {
       Menu.setApplicationMenu(null);
     }
 
-    await setupBlocker();
+    // Ad blocking loads in the background (the first launch downloads its lists),
+    // so the window never waits on the network.
+    setupBlocker().then(() => windows.forEach((w) => w.scheduleSync()));
     await applyConnector();
 
     const argUrl = process.argv.slice(1).find((a) => /^https?:/.test(a));
+    const startUrls = [...(argUrl ? [argUrl] : []), ...launchUrls.splice(0)];
     const saved = readJson(userFile('session.json'), null);
     let tabs = saved && Array.isArray(saved.tabs) ? saved.tabs : [];
     tabs = tabs.map((t) => (typeof t === 'string' ? { url: t } : t)).filter((t) => t && t.url);
-    if (argUrl) tabs.push({ url: argUrl });
+    for (const url of startUrls) tabs.push({ url });
     if (!tabs.length) tabs = [{ url: NEW_TAB_URL }];
     new BrowserShell({
       tabs,
-      active: argUrl ? tabs.length - 1 : (saved ? saved.active : 0),
+      active: startUrls.length ? tabs.length - 1 : (saved ? saved.active : 0),
       compact: !!(saved && saved.compact),
     });
 

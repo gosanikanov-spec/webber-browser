@@ -1,32 +1,40 @@
-The first build of Webber: a clean Chromium-based browser that uses your Omarchy theme and can be used by Claude.
+A clean Chromium-based browser that uses your Omarchy theme and can be used by Claude.
 
-## Install on Linux / Omarchy
+## Linux / Omarchy
 
-1. Download **Webber-<version>-x86_64.AppImage** and **install-linux.sh** below.
-2. Run:
+Download **Webber-0.1.0-x86_64.AppImage** and **install-linux.sh**, then run:
 
 ```bash
-bash ~/Downloads/install-linux.sh ~/Downloads/Webber-<version>-x86_64.AppImage
+bash ~/Downloads/install-linux.sh ~/Downloads/Webber-0.1.0-x86_64.AppImage
 ```
 
-Webber then shows up in your app launcher. Add `--default` to the end to also make it your default browser. If it doesn't start, run `sudo pacman -S fuse2`.
+Webber then shows up in your app launcher (`Super+Space`). Add `--default` at the end to make it your default browser. If it doesn't start, run `sudo pacman -S fuse2`.
 
-You can also just make the AppImage executable and double-click it.
+## macOS
 
-## Install on Windows
+Download the **.dmg** for your Mac:
 
-Download one of these:
+- **Webber-0.1.0-mac-arm64.dmg**: Apple Silicon (M1, M2, M3, M4…)
+- **Webber-0.1.0-mac-x64.dmg**: older Intel Macs
 
-- **Webber-Setup-0.1.0.exe**: an installer that adds Webber to the Start menu and desktop.
-- **Webber-0.1.0-portable.exe**: runs straight away, no install needed.
+Open it and drag Webber into Applications. This build isn't notarized by Apple yet, so the first time macOS will refuse to open it. Run this once in Terminal, then open Webber normally:
 
-These builds aren't code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Click **More info** → **Run anyway**.
+```bash
+xattr -dr com.apple.quarantine /Applications/Webber.app
+```
+
+## Windows
+
+- **Webber-Setup-0.1.0.exe**: installer (Start menu and desktop shortcut)
+- **Webber-0.1.0-portable.exe**: runs without installing
+
+The builds aren't code-signed yet, so SmartScreen may say "Windows protected your PC". Click **More info** → **Run anyway**.
 
 ## What's in it
 
-- Vertical tabs in a sidebar, round pinned-tab icons, and a compact mode (`Ctrl+B`)
+- Vertical tabs in a sidebar, round pinned-tab icons, and a compact mode (`Ctrl+B`, `⌘B` on Mac)
 - An address bar that drops down from the top and suggests your open tabs and history
-- Colors from your Omarchy theme, updating live when you switch themes (on Windows, it follows light/dark mode)
+- Colors from your Omarchy theme, updating live when you switch themes. On Mac and Windows it follows light/dark mode.
 - Ad and tracker blocking
 - A Claude connector, off by default. Turn it on from the ✳ button in the sidebar.
 

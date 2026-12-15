@@ -69,6 +69,14 @@ That puts Webber in `~/.local/bin` and adds it to your app launcher (`Super+Spac
 sudo pacman -S fuse2
 ```
 
+## Install (macOS)
+
+From the [Releases page](https://github.com/gosanikanov-spec/webber-browser/releases), download **Webber-&lt;version&gt;-mac-arm64.dmg** (Apple Silicon) or **-mac-x64.dmg** (Intel), open it and drag Webber into Applications. It isn't notarized by Apple yet, so run this once before the first launch:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Webber.app
+```
+
 ## Install (Windows)
 
 From the [Releases page](https://github.com/gosanikanov-spec/webber-browser/releases), download **Webber-Setup-&lt;version&gt;.exe** (installer) or **Webber-&lt;version&gt;-portable.exe** (no install). The builds aren't code-signed yet, so if SmartScreen warns you, click **More info** → **Run anyway**.
