@@ -1,0 +1,22 @@
+pkgbase = webber-bin
+	pkgdesc = A clean Chromium-based browser that uses your Omarchy theme and can be used by Claude
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/gosanikanov-spec/webber-browser
+	arch = x86_64
+	license = MIT
+	depends = gtk3
+	depends = nss
+	depends = alsa-lib
+	depends = libxss
+	depends = libxtst
+	depends = xdg-utils
+	provides = webber
+	conflicts = webber
+	noextract = webber-0.1.0-x86_64.pkg.tar.zst
+	options = !strip
+	options = !debug
+	source = webber-0.1.0-x86_64.pkg.tar.zst::https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.1.0/webber-0.1.0-x86_64.pkg.tar.zst
+	sha256sums = 80880d1b068a88d31a4936bcbeff179571f558c21a3f912171195e1cba9b22a7
+
+pkgname = webber-bin

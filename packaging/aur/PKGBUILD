@@ -1,0 +1,28 @@
+# Maintainer: Webber <https://github.com/gosanikanov-spec/webber-browser>
+#
+# Repackages the prebuilt Arch package from the GitHub release, so the AUR gets the
+# same build as the release page. To update: bump pkgver, then run `updpkgsums`
+# and `makepkg --printsrcinfo > .SRCINFO`.
+
+pkgname=webber-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A clean Chromium-based browser that uses your Omarchy theme and can be used by Claude'
+arch=('x86_64')
+url='https://github.com/gosanikanov-spec/webber-browser'
+license=('MIT')
+depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'libxtst' 'xdg-utils')
+provides=('webber')
+conflicts=('webber')
+options=('!strip' '!debug')
+_pkg="webber-${pkgver}-x86_64.pkg.tar.zst"
+source=("${_pkg}::${url}/releases/download/v${pkgver}/${_pkg}")
+noextract=("${_pkg}")
+sha256sums=('80880d1b068a88d31a4936bcbeff179571f558c21a3f912171195e1cba9b22a7')
+
+package() {
+  bsdtar -xf "${srcdir}/${_pkg}" -C "${pkgdir}" \
+    --exclude '.PKGINFO' --exclude '.INSTALL' --exclude '.MTREE' --exclude '.BUILDINFO'
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -sf /opt/Webber/webber "${pkgdir}/usr/bin/webber"
+}

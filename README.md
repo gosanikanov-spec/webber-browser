@@ -56,10 +56,18 @@ The connectors you add at claude.ai run in Anthropic's cloud and can't reach a b
 
 ## Install (Arch / Omarchy)
 
-Download `webber-<version>-x86_64.pkg.tar.zst` from the [Releases page](https://github.com/gosanikanov-spec/webber-browser/releases) and install it:
+Install the package straight from the release:
 
 ```bash
-sudo pacman -U ~/Downloads/webber-0.1.0-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.1.0/webber-0.1.0-x86_64.pkg.tar.zst
+```
+
+Uninstall with `sudo pacman -R webber`.
+
+An AUR recipe lives in `packaging/aur/` (`webber-bin`). Once it's published to the AUR, `yay -S webber-bin` installs Webber and keeps it updated. To build it locally instead:
+
+```bash
+cd packaging/aur && makepkg -si
 ```
 
 ## Install (other Linux)
