@@ -2,19 +2,29 @@ A clean Chromium-based browser that uses your Omarchy theme and can be used by C
 
 ## Arch / Omarchy (recommended)
 
-Download **webber-0.1.0-x86_64.pkg.tar.zst** and install it with pacman:
+Add Webber's repository to pacman once, and Webber installs and updates with the rest of your system. Run:
 
 ```bash
-sudo pacman -U ~/Downloads/webber-0.1.0-x86_64.pkg.tar.zst
+printf '
+[webber]
+SigLevel = Optional TrustAll
+Server = https://github.com/gosanikanov-spec/webber-browser/releases/download/pacman-repo
+' | sudo tee -a /etc/pacman.conf
 ```
-
-Webber then shows up in your app launcher (`Super+Space`), and `webber` works in a terminal. To make it your default browser:
 
 ```bash
-xdg-settings set default-web-browser webber.desktop
+sudo pacman -Syu webber
 ```
 
-Uninstall any time with `sudo pacman -R webber`.
+From then on, `sudo pacman -Syu` keeps Webber up to date. Uninstall with `sudo pacman -R webber`.
+
+The repository isn't signed yet (that's what `SigLevel = Optional TrustAll` allows), so you're trusting downloads from this GitHub repo over HTTPS.
+
+To install just this one version instead, without adding the repository:
+
+```bash
+sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.1.0/webber-0.1.0-x86_64.pkg.tar.zst
+```
 
 ## Other Linux (AppImage)
 

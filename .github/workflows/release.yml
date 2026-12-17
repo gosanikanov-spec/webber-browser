@@ -90,3 +90,51 @@ jobs:
           for f in "${files[@]}"; do [[ "$f" == *uninstaller* ]] || keep+=("$f"); done
           ls -la "${keep[@]}"
           gh release upload "$TAG" "${keep[@]}" --clobber
+
+  # Webber's own pacman repository, so Arch users get updates through `pacman -Syu`.
+  # It lives on a fixed release named "pacman-repo"; pacman.conf points at:
+  #   https://github.com/<owner>/<repo>/releases/download/pacman-repo
+  pacman-repo:
+    needs: [release, build]
+    # runs even if another platform's build failed (e.g. no macOS runner was free)
+    if: >-
+      always() && needs.release.result == 'success' &&
+      (github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' ||
+       contains(github.event.inputs.platforms, 'linux'))
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REPO_TAG: pacman-repo
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed github-cli
+      - name: Get the package from this release
+        run: |
+          mkdir -p repo && cd repo
+          gh release download "$TAG" --pattern 'webber-*.pkg.tar.zst'
+          ls -la
+      - name: Build the repository database
+        working-directory: repo
+        run: |
+          repo-add webber.db.tar.gz webber-*.pkg.tar.zst
+          # pacman fetches webber.db / webber.files; release assets can't be symlinks
+          rm -f webber.db webber.files
+          cp webber.db.tar.gz webber.db
+          cp webber.files.tar.gz webber.files
+          ls -la
+      - name: Publish
+        working-directory: repo
+        run: |
+          if ! gh release view "$REPO_TAG" >/dev/null 2>&1; then
+            gh release create "$REPO_TAG" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Webber pacman repository" \
+              --notes "Holds Webber's pacman repository. You don't need to download anything here: add the repository to /etc/pacman.conf as described in the README, then run sudo pacman -Syu webber."
+          fi
+          gh release upload "$REPO_TAG" webber.db webber.db.tar.gz webber.files webber.files.tar.gz webber-*.pkg.tar.zst --clobber
+          # drop packages from older versions
+          current=$(ls webber-*.pkg.tar.zst)
+          gh release view "$REPO_TAG" --json assets --jq '.assets[].name' | grep '\.pkg\.tar\.zst$' | while read -r old; do
+            [ "$old" = "$current" ] || gh release delete-asset "$REPO_TAG" "$old" --yes
+          done

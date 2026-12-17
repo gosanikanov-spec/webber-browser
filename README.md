@@ -56,15 +56,31 @@ The connectors you add at claude.ai run in Anthropic's cloud and can't reach a b
 
 ## Install (Arch / Omarchy)
 
-Install the package straight from the release:
+Add Webber's repository to pacman once, and Webber installs and updates with the rest of your system. Run:
+
+```bash
+printf '
+[webber]
+SigLevel = Optional TrustAll
+Server = https://github.com/gosanikanov-spec/webber-browser/releases/download/pacman-repo
+' | sudo tee -a /etc/pacman.conf
+```
+
+```bash
+sudo pacman -Syu webber
+```
+
+From then on, `sudo pacman -Syu` keeps Webber up to date. Uninstall with `sudo pacman -R webber`.
+
+The repository isn't signed yet (that's what `SigLevel = Optional TrustAll` allows), so you're trusting downloads from this GitHub repo over HTTPS.
+
+To install just this one version instead, without adding the repository:
 
 ```bash
 sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.1.0/webber-0.1.0-x86_64.pkg.tar.zst
 ```
 
-Uninstall with `sudo pacman -R webber`.
-
-An AUR recipe lives in `packaging/aur/` (`webber-bin`). Once it's published to the AUR, `yay -S webber-bin` installs Webber and keeps it updated. To build it locally instead:
+An AUR recipe also lives in `packaging/aur/` (`webber-bin`). Once it's published to the AUR, `yay -S webber-bin` installs Webber and keeps it updated. To build it locally instead:
 
 ```bash
 cd packaging/aur && makepkg -si
