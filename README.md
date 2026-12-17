@@ -10,6 +10,7 @@ A Chromium-based browser that just feels clean. Built on Electron.
 - **Blocks ads and trackers** out of the box (Ghostery's engine). The shield shows how many requests were blocked; click it to turn blocking off.
 - **Calm pages.** A new tab is a clock. A failed load is a sentence and a "Try again" button, not a wall of text.
 - **Without Omarchy**, it follows your system's light or dark mode.
+- **Imports from Helium.** Webber finds Helium's data and offers to bring over your bookmarks and history (also in the ⋯ menu). Bookmarks then show up as you type in the address bar. Passwords and sign-ins stay in Helium.
 - **Remembers your tabs** between launches.
 
 ## Omarchy themes
@@ -77,7 +78,7 @@ The repository isn't signed yet (that's what `SigLevel = Optional TrustAll` allo
 To install just this one version instead, without adding the repository:
 
 ```bash
-sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.1.0/webber-0.1.0-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.2.0/webber-0.2.0-x86_64.pkg.tar.zst
 ```
 
 An AUR recipe also lives in `packaging/aur/` (`webber-bin`). Once it's published to the AUR, `yay -S webber-bin` installs Webber and keeps it updated. To build it locally instead:
@@ -159,6 +160,7 @@ Middle-click a tab to close it. Drag tabs to reorder them. Right-click a tab to 
 src/main.js      window, tabs, shortcuts, history, content blocking, session restore
 src/theme.js     reads and watches the Omarchy theme
 src/connector.js the Claude connector (MCP server and its browser tools)
+src/importer.js  imports bookmarks and history from Helium
 bin/webber-mcp.js  bridge for Claude Desktop (stdio to the connector)
 src/preload.js   the small bridge between the browser UI and the main process
 src/ui/          the sidebar, frame, floating address bar and find bar (HTML/CSS/JS)

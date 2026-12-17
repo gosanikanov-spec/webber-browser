@@ -37,6 +37,16 @@
       <div id="tabs" role="tablist"></div>
     </div>
 
+    <div id="import-card" hidden>
+      <div class="ic-title">Bring over your Helium data</div>
+      <div class="ic-body">Your bookmarks and history. Passwords and sign-ins stay in Helium.</div>
+      <div class="ic-actions">
+        <button id="import-go" class="primary">Import</button>
+        <button id="import-later">Not now</button>
+      </div>
+    </div>
+    <div id="import-notice" hidden></div>
+
     <footer id="foot">
       <button id="back" class="icon" title="Back" aria-label="Back">
         <svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
@@ -56,6 +66,9 @@
       <button id="shield" class="icon" hidden>
         <svg viewBox="0 0 16 16"><path d="M8 2.2 3.2 4v3.7c0 3 2.1 5.2 4.8 6.1 2.7-.9 4.8-3.1 4.8-6.1V4z"/></svg>
         <span id="blocked-count"></span>
+      </button>
+      <button id="more" class="icon" title="More" aria-label="More">
+        <svg viewBox="0 0 16 16"><circle cx="4" cy="8" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/><circle cx="12" cy="8" r=".9" fill="currentColor"/></svg>
       </button>
       <button id="toggle-sidebar" class="icon" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar">
         <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M6.5 3v10"/></svg>

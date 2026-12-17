@@ -518,3 +518,32 @@ body.agent-active #card {
   box-shadow: 0 0 0 2px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
   transition: box-shadow .3s;
 }
+
+/* ------------------------------------------------------------ import from Helium */
+#import-card, #import-notice {
+  flex: none;
+  margin: 6px 2px 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  animation: pop .2s ease-out;
+}
+#import-card[hidden], #import-notice[hidden] { display: none; }
+.ic-title { font-weight: 600; font-size: 13px; color: var(--fg); margin-bottom: 4px; }
+.ic-body { font-size: 12px; line-height: 1.4; color: var(--dim); }
+.ic-actions { display: flex; gap: 6px; margin-top: 10px; }
+.ic-actions button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.ic-actions button:hover { background: var(--hover); color: var(--fg); }
+.ic-actions button.primary { background: var(--accent); color: var(--frame); font-weight: 600; }
+.ic-actions button.primary:hover { filter: brightness(1.08); background: var(--accent); color: var(--frame); }
+#import-notice { font-size: 12px; line-height: 1.4; color: var(--fg); }
+
+/* the theme name now lives in the ⋯ menu; the footer has no room for it */
+#theme-name { display: none; }

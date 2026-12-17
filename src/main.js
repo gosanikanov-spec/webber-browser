@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const theme = require('./theme');
 const { createConnector } = require('./connector');
+const importer = require('./importer');
 
 const IS_MAC = process.platform === 'darwin';
 // Tiling window managers (Omarchy runs Hyprland) don't want in-app window buttons.
@@ -129,9 +130,9 @@ function recordVisit(url, title) {
   entry.visits += 1;
   entry.last = Date.now();
   if (title) entry.title = title;
-  if (history.length > 3000) {
+  if (history.length > 12000) {
     history.sort((a, b) => b.last - a.last);
-    history.length = 2500;
+    history.length = 10000;
   }
   saveHistory();
 }
@@ -144,6 +145,108 @@ function updateHistoryTitle(url, title) {
 const saveHistory = debounce(() => {
   try { fs.writeFileSync(userFile('history.json'), JSON.stringify(history)); } catch {}
 }, 1000);
+
+// ---------------------------------------------------------------- bookmarks & settings
+let bookmarks = [];  // [{ title, url, folder, added }]
+let settings = {};
+
+const saveBookmarks = debounce(() => {
+  try { fs.writeFileSync(userFile('bookmarks.json'), JSON.stringify(bookmarks)); } catch {}
+}, 500);
+
+function saveSettings() {
+  try { fs.writeFileSync(userFile('settings.json'), JSON.stringify(settings, null, 2)); } catch {}
+}
+
+// ---------------------------------------------------------------- import from Helium
+let importNotice = null;   // short message shown in the sidebar after an import
+let importNoticeTimer = null;
+
+function heliumProfiles() {
+  try { return importer.findProfiles(); } catch { return []; }
+}
+
+// The one-time "bring your stuff over" card, shown until imported or dismissed.
+// Looking for Helium touches the disk, so the answer is cached for a minute.
+let offerCache = { at: 0, value: null };
+function importOffer() {
+  if (settings.heliumImport) return null;
+  if (Date.now() - offerCache.at > 60000) {
+    const profiles = heliumProfiles();
+    offerCache = {
+      at: Date.now(),
+      value: profiles.length ? { browser: 'Helium', profiles: profiles.map((p) => ({ dir: p.dir, name: p.name })) } : null,
+    };
+  }
+  return offerCache.value;
+}
+
+function showImportNotice(text) {
+  importNotice = text;
+  clearTimeout(importNoticeTimer);
+  importNoticeTimer = setTimeout(() => { importNotice = null; windows.forEach((w) => w.scheduleSync()); }, 9000);
+  windows.forEach((w) => w.scheduleSync());
+}
+
+function importFromHelium(dir) {
+  const profile = heliumProfiles().find((p) => p.dir === dir) || heliumProfiles()[0];
+  if (!profile) { showImportNotice('Couldn’t find Helium’s data on this computer.'); return; }
+  const data = importer.readProfile(profile.path);
+
+  // History: keep the higher visit count and the most recent visit of the two.
+  const byUrl = new Map(history.map((h) => [h.url, h]));
+  let addedHistory = 0;
+  for (const h of data.history) {
+    const mine = byUrl.get(h.url);
+    if (mine) {
+      mine.visits = Math.max(mine.visits, h.visits);
+      mine.last = Math.max(mine.last, h.last);
+      if (!mine.title && h.title) mine.title = h.title;
+    } else {
+      const entry = { url: h.url, title: h.title, visits: h.visits, last: h.last };
+      history.push(entry);
+      byUrl.set(h.url, entry);
+      addedHistory += 1;
+    }
+  }
+  saveHistory();
+
+  const have = new Set(bookmarks.map((b) => b.url));
+  let addedBookmarks = 0;
+  for (const b of data.bookmarks) {
+    if (have.has(b.url)) continue;
+    have.add(b.url);
+    bookmarks.push({ title: b.title, url: b.url, folder: b.folder, added: Date.now() });
+    addedBookmarks += 1;
+  }
+  saveBookmarks();
+
+  settings.heliumImport = { at: Date.now(), profile: profile.dir };
+  saveSettings();
+
+  const n = (x) => x.toLocaleString('en-US');
+  let text = `Imported ${n(addedBookmarks)} bookmark${addedBookmarks === 1 ? '' : 's'} and ${n(addedHistory)} page${addedHistory === 1 ? '' : 's'} of history from Helium.`;
+  if (data.errors.length) text += ` (${data.errors.join('; ')})`;
+  showImportNotice(text);
+}
+
+function moreMenu(w) {
+  const profiles = heliumProfiles();
+  const heliumItem = profiles.length > 1
+    ? { label: 'Import from Helium', submenu: profiles.map((p) => ({ label: p.name, click: () => importFromHelium(p.dir) })) }
+    : { label: 'Import from Helium', enabled: profiles.length === 1, click: () => importFromHelium(profiles[0].dir) };
+  if (!profiles.length) heliumItem.label = 'Import from Helium (not found)';
+  const themeLabel = activeTheme.source === 'omarchy'
+    ? `Theme: ${activeTheme.name.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} (from Omarchy)`
+    : `Theme: follows your system (${activeTheme.mode})`;
+  Menu.buildFromTemplate([
+    heliumItem,
+    { type: 'separator' },
+    { label: `${bookmarks.length.toLocaleString('en-US')} bookmarks · ${history.length.toLocaleString('en-US')} pages in history`, enabled: false },
+    { label: themeLabel, enabled: false },
+    { label: `Webber ${app.getVersion()}`, enabled: false },
+  ]).popup({ window: w.win });
+}
 
 function suggest(w, query) {
   const q = query.trim().toLowerCase();
@@ -164,6 +267,24 @@ function suggest(w, query) {
 
   for (const t of w.tabs.filter((t) => t.id !== w.activeId && tabMatch(t)).slice(0, 3)) {
     items.push({ type: 'tab', tabId: t.id, title: t.title, url: t.view.webContents.getURL(), favicon: t.favicon });
+  }
+
+  // Bookmarks first: they're the pages you chose to keep.
+  const marked = [];
+  for (const b of bookmarks) {
+    const url = b.url.toLowerCase();
+    const bare = url.replace(/^https?:\/\/(www\.)?/, '');
+    const title = (b.title || '').toLowerCase();
+    let score = 0;
+    if (bare.startsWith(q)) score += 10;
+    else if (url.includes(q)) score += 4;
+    if (title.includes(q)) score += title.startsWith(q) ? 6 : 3;
+    if (score) marked.push([score, b]);
+  }
+  marked.sort((a, b) => b[0] - a[0]);
+  for (const [, b] of marked.slice(0, 3)) {
+    if (items.some((i) => i.url === b.url)) continue;
+    items.push({ type: 'bookmark', title: b.title || displayHost(b.url), url: b.url, folder: b.folder });
   }
 
   const now = Date.now();
@@ -669,6 +790,8 @@ class BrowserShell {
       tabs,
       activeId: this.activeId,
       blocking: blocker ? blockingEnabled : null,
+      importOffer: importOffer(),
+      importNotice,
       connector: {
         enabled: connectorConfig.enabled,
         running: connector.running,
@@ -888,6 +1011,13 @@ ipcMain.on('cmd', (event, cmd, arg) => {
       break;
     case 'find-close': w.closeFind(); if (wc) wc.focus(); break;
     case 'tab-menu': w.tabMenu(arg); break;
+    case 'more-menu': moreMenu(w); break;
+    case 'import-helium': importFromHelium(arg); break;
+    case 'import-dismiss':
+      settings.heliumImport = { dismissed: true, at: Date.now() };
+      saveSettings();
+      windows.forEach((x) => x.scheduleSync());
+      break;
     case 'connector-menu': connectorMenu(w); break;
     case 'win-min': w.win.minimize(); break;
     case 'win-max': w.win.isMaximized() ? w.win.unmaximize() : w.win.maximize(); break;
@@ -927,6 +1057,8 @@ if (!app.requestSingleInstanceLock()) {
 
     ERROR_TEMPLATE = fs.readFileSync(path.join(PAGES_DIR, 'error.html'), 'utf8');
     history = readJson(userFile('history.json'), []);
+    bookmarks = readJson(userFile('bookmarks.json'), []);
+    settings = readJson(userFile('settings.json'), {});
     loadConnectorConfig();
 
     protocol.handle('webber', (req) => {

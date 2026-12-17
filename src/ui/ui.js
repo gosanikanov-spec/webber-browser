@@ -26,6 +26,7 @@ const ICONS = {
   globe: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 2.3 3.5 2.3 5.5S9.6 11.9 8 13.5C6.4 11.9 5.7 10 5.7 8S6.4 4.1 8 2.5"/></svg>',
   clock: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>',
   tab: '<svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><path d="M2.5 6.5h11"/></svg>',
+  bookmark: '<svg viewBox="0 0 16 16"><path d="M8 2.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 10.8l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/></svg>',
 };
 
 function displayUrl(url) {
@@ -221,6 +222,11 @@ function renderChrome() {
     root.setProperty('--find-h', L.findOpen ? `${L.findHeight}px` : '0px');
   }
 
+  const offer = state.importOffer;
+  $('import-card').hidden = !offer || !!state.importNotice;
+  $('import-notice').hidden = !state.importNotice;
+  $('import-notice').textContent = state.importNotice || '';
+
   const c = state.connector || {};
   const claude = $('claude');
   claude.classList.toggle('on', !!c.running);
@@ -271,6 +277,14 @@ els.urlbar.addEventListener('click', (e) => {
 });
 els.shield.addEventListener('click', () => api.cmd('toggle-blocking'));
 $('claude').addEventListener('click', () => api.cmd('connector-menu'));
+$('more').addEventListener('click', () => api.cmd('more-menu'));
+$('import-go').addEventListener('click', () => {
+  const p = state.importOffer && state.importOffer.profiles;
+  // several Helium profiles: let the menu ask which one
+  if (p && p.length > 1) api.cmd('more-menu');
+  else if (p && p.length) api.cmd('import-helium', p[0].dir);
+});
+$('import-later').addEventListener('click', () => api.cmd('import-dismiss'));
 $('toggle-sidebar').addEventListener('click', () => api.cmd('toggle-compact'));
 $('win-min').addEventListener('click', () => api.cmd('win-min'));
 $('win-max').addEventListener('click', () => api.cmd('win-max'));
@@ -331,7 +345,7 @@ function renderSuggestions() {
       img.onerror = () => { ic.innerHTML = ICONS.tab; };
       ic.append(img);
     } else {
-      ic.innerHTML = { search: ICONS.search, url: ICONS.globe, history: ICONS.clock, tab: ICONS.tab }[item.type];
+      ic.innerHTML = { search: ICONS.search, url: ICONS.globe, history: ICONS.clock, tab: ICONS.tab, bookmark: ICONS.bookmark }[item.type];
     }
 
     const t = Object.assign(document.createElement('span'), { className: 't', textContent: item.title });
@@ -340,6 +354,7 @@ function renderSuggestions() {
     if (item.type === 'search') { u.textContent = '— Search with DuckDuckGo'; hint.textContent = 'Enter'; hint.classList.add('only-selected'); }
     else if (item.type === 'url') { u.textContent = ''; hint.textContent = 'Open'; hint.classList.add('only-selected'); }
     else if (item.type === 'tab') { u.textContent = displayUrl(item.url); hint.textContent = 'Switch to tab'; }
+    else if (item.type === 'bookmark') { u.textContent = displayUrl(item.url) + (item.folder ? ` · ${item.folder}` : ''); hint.textContent = 'Bookmark'; }
     else u.textContent = displayUrl(item.url);
 
     row.append(ic, t, u);

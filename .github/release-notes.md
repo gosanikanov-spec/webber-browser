@@ -1,5 +1,12 @@
 A clean Chromium-based browser that uses your Omarchy theme and can be used by Claude.
 
+## New in 0.2.0
+
+- **Import from Helium.** Webber finds Helium's data and offers to bring over your bookmarks and history. You can also do it later from the ⋯ menu at the bottom of the sidebar. Passwords and sign-ins stay in Helium.
+- **Bookmarks in the address bar.** Imported bookmarks show up with a star as you type.
+- **Arch package repository.** Add it to pacman once and `pacman -Syu` keeps Webber updated.
+- The window opens instantly; ad blocking turns on a moment later.
+
 ## Arch / Omarchy (recommended)
 
 Add Webber's repository to pacman once, and Webber installs and updates with the rest of your system. Run:
@@ -23,15 +30,15 @@ The repository isn't signed yet (that's what `SigLevel = Optional TrustAll` allo
 To install just this one version instead, without adding the repository:
 
 ```bash
-sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.1.0/webber-0.1.0-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/gosanikanov-spec/webber-browser/releases/download/v0.2.0/webber-0.2.0-x86_64.pkg.tar.zst
 ```
 
 ## Other Linux (AppImage)
 
-Download **Webber-0.1.0-x86_64.AppImage** and **install-linux.sh**, then run:
+Download **Webber-0.2.0-x86_64.AppImage** and **install-linux.sh**, then run:
 
 ```bash
-bash ~/Downloads/install-linux.sh ~/Downloads/Webber-0.1.0-x86_64.AppImage
+bash ~/Downloads/install-linux.sh ~/Downloads/Webber-0.2.0-x86_64.AppImage
 ```
 
 Webber then shows up in your app launcher (`Super+Space`). Add `--default` at the end to make it your default browser. If it doesn't start, run `sudo pacman -S fuse2`.
@@ -40,8 +47,8 @@ Webber then shows up in your app launcher (`Super+Space`). Add `--default` at th
 
 Download the **.dmg** for your Mac:
 
-- **Webber-0.1.0-mac-arm64.dmg**: Apple Silicon (M1, M2, M3, M4…)
-- **Webber-0.1.0-mac-x64.dmg**: older Intel Macs
+- **Webber-0.2.0-mac-arm64.dmg**: Apple Silicon (M1, M2, M3, M4…)
+- **Webber-0.2.0-mac-x64.dmg**: older Intel Macs
 
 Open it and drag Webber into Applications. This build isn't notarized by Apple yet, so the first time macOS will refuse to open it. Run this once in Terminal, then open Webber normally:
 
@@ -51,8 +58,8 @@ xattr -dr com.apple.quarantine /Applications/Webber.app
 
 ## Windows
 
-- **Webber-Setup-0.1.0.exe**: installer (Start menu and desktop shortcut)
-- **Webber-0.1.0-portable.exe**: runs without installing
+- **Webber-Setup-0.2.0.exe**: installer (Start menu and desktop shortcut)
+- **Webber-0.2.0-portable.exe**: runs without installing
 
 The builds aren't code-signed yet, so SmartScreen may say "Windows protected your PC". Click **More info** → **Run anyway**.
 

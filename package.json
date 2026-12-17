@@ -1,7 +1,7 @@
 {
   "name": "webber",
   "productName": "Webber",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A clean Chromium-based browser that uses your Omarchy theme and can be used by Claude.",
   "main": "src/main.js",
   "license": "MIT",
