@@ -18,7 +18,7 @@ options=('!strip' '!debug')
 _pkg="webber-${pkgver}-x86_64.pkg.tar.zst"
 source=("${_pkg}::${url}/releases/download/v${pkgver}/${_pkg}")
 noextract=("${_pkg}")
-sha256sums=('80880d1b068a88d31a4936bcbeff179571f558c21a3f912171195e1cba9b22a7')
+sha256sums=('325bf5a3f57dbf82aa8b05897c93f33a122fe298a44e22691416f546ed4fd0d2')
 
 package() {
   bsdtar -xf "${srcdir}/${_pkg}" -C "${pkgdir}" \
