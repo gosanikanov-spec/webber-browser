@@ -26,8 +26,27 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+      # Only the requested platforms get a build job at all, so a Linux-only run never
+      # waits for a (scarce) macOS machine.
+      - name: Choose platforms
+        id: plan
+        env:
+          WANT: ${{ github.event.inputs.platforms || 'all' }}
+        run: |
+          all='[
+            {"platform":"linux","os":"ubuntu-latest","args":"--linux AppImage pacman --x64","files":"dist/*.AppImage dist/*.pkg.tar.zst scripts/install-linux.sh"},
+            {"platform":"windows","os":"windows-latest","args":"--win --x64","files":"dist/*.exe"},
+            {"platform":"mac","os":"macos-latest","args":"--mac","files":"dist/*.dmg dist/*-mac-*.zip"}
+          ]'
+          if [ "$WANT" = all ]; then pick="$all"
+          else pick=$(echo "$all" | jq -c --arg want "$WANT" '[.[] | select(.platform as $p | $want | split(",") | map(gsub(" "; "")) | index($p))]')
+          fi
+          echo "matrix=$(echo "$pick" | jq -c .)" >> "$GITHUB_OUTPUT"
+          echo "Building: $(echo "$pick" | jq -r 'map(.platform) | join(", ")')"
       - name: Create the release, or refresh its notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,41 +63,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: linux
-            os: ubuntu-latest
-            args: --linux AppImage pacman --x64
-            files: dist/*.AppImage dist/*.pkg.tar.zst scripts/install-linux.sh
-          - platform: windows
-            os: windows-latest
-            args: --win --x64
-            files: dist/*.exe
-          - platform: mac
-            os: macos-latest
-            args: --mac
-            files: dist/*.dmg dist/*-mac-*.zip
+        include: ${{ fromJSON(needs.release.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
-    env:
-      ENABLED: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || contains(github.event.inputs.platforms, matrix.platform) }}
     steps:
       - uses: actions/checkout@v4
-        if: env.ENABLED == 'true'
       - uses: actions/setup-node@v4
-        if: env.ENABLED == 'true'
         with:
           node-version: 22
           cache: npm
       - name: Tools for the Arch package
-        if: env.ENABLED == 'true' && matrix.platform == 'linux'
+        if: matrix.platform == 'linux'
         run: sudo apt-get update -qq && sudo apt-get install -y libarchive-tools zstd
       - run: npm ci
-        if: env.ENABLED == 'true'
       - run: npx electron-builder ${{ matrix.args }} --publish never
-        if: env.ENABLED == 'true'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Upload to the release
-        if: env.ENABLED == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
