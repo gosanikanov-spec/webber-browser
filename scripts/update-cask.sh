@@ -25,15 +25,17 @@ cask "webber" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   app "Webber.app"
 
   # Webber isn't notarized by Apple yet, so macOS would refuse to open it.
   # Homebrew verified the download's checksum above; clear the quarantine flag.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Webber.app"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/Webber.app"],
+        writable_paths: ["Webber.app"],
+        writable_base:  :appdir
   end
 
   zap trash: [
