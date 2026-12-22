@@ -1,9 +1,9 @@
 cask "webber" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.1.0"
-  sha256 arm:   "9dcff4c02c63b492213d01578975dcfe81bb1fa6bd8feab93bdfabe7db10ef44",
-         intel: "e877a2904b6ca3f5f168d342e47f4fefbfc088e869e7f50eb9cf05e8b4ecfbe1"
+  version "0.2.0"
+  sha256 arm:   "5b525c253713d49c2d29fa2ee61ce010ec70d8b4065ee4f20fd28cf5731afad2",
+         intel: "e274ac61a4d322b6d98010aa6749b8b7016954cbf91857df08e081808084ed63"
 
   url "https://github.com/gosanikanov-spec/webber-browser/releases/download/v#{version}/Webber-#{version}-mac-#{arch}.dmg"
   name "Webber"
