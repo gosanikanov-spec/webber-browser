@@ -45,7 +45,14 @@ Webber then shows up in your app launcher (`Super+Space`). Add `--default` at th
 
 ## macOS
 
-Download the **.dmg** for your Mac:
+With Homebrew:
+
+```bash
+brew tap gosanikanov-spec/webber https://github.com/gosanikanov-spec/webber-browser
+brew install --cask webber
+```
+
+Or download the **.dmg** for your Mac:
 
 - **Webber-0.2.0-mac-arm64.dmg**: Apple Silicon (M1, M2, M3, M4…)
 - **Webber-0.2.0-mac-x64.dmg**: older Intel Macs

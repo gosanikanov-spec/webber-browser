@@ -104,6 +104,20 @@ sudo pacman -S fuse2
 
 ## Install (macOS)
 
+With [Homebrew](https://brew.sh):
+
+```bash
+brew tap gosanikanov-spec/webber https://github.com/gosanikanov-spec/webber-browser
+```
+
+```bash
+brew install --cask webber
+```
+
+`brew upgrade` keeps it up to date. The cask clears macOS's quarantine flag after install (Webber isn't notarized by Apple yet), so there's no extra Terminal step.
+
+Or download it yourself:
+
 From the [Releases page](https://github.com/gosanikanov-spec/webber-browser/releases), download **Webber-&lt;version&gt;-mac-arm64.dmg** (Apple Silicon) or **-mac-x64.dmg** (Intel), open it and drag Webber into Applications. It isn't notarized by Apple yet, so run this once before the first launch:
 
 ```bash
